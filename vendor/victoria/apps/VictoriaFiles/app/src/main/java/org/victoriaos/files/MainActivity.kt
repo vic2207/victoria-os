@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Environment
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -23,6 +24,7 @@ class MainActivity : Activity() {
     private val textPrimary = Color.parseColor("#E6EAED")
     private val textMuted = Color.parseColor("#8E9AA3")
     private val accent = Color.parseColor("#52829E")
+    private val danger = Color.parseColor("#C96A6A")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,9 +72,9 @@ class MainActivity : Activity() {
 
         val parent = dir.parentFile
         if (parent != null && parent.canRead()) {
-            addRow("..", "Назад", isFolder = true) {
+            addRow("..", "Назад", isFolder = true, onClick = {
                 renderDirectory(parent)
-            }
+            }, onLongClick = null)
         }
 
         val items = dir.listFiles()
@@ -80,7 +82,7 @@ class MainActivity : Activity() {
             ?: emptyList()
 
         if (items.isEmpty()) {
-            addRow("Порожньо", "Немає доступних файлів", isFolder = false) {}
+            addRow("Порожньо", "Немає доступних файлів", isFolder = false, onClick = {}, onLongClick = null)
             return
         }
 
@@ -90,17 +92,31 @@ class MainActivity : Activity() {
             } else {
                 formatSize(file.length())
             }
-            addRow(file.name, subtitle, file.isDirectory) {
-                if (file.isDirectory) {
-                    renderDirectory(file)
-                } else {
-                    showFileInfo(file)
+            addRow(
+                name = file.name,
+                subtitle = subtitle,
+                isFolder = file.isDirectory,
+                onClick = {
+                    if (file.isDirectory) {
+                        renderDirectory(file)
+                    } else {
+                        showFileInfo(file)
+                    }
+                },
+                onLongClick = {
+                    showActionsDialog(file)
                 }
-            }
+            )
         }
     }
 
-    private fun addRow(name: String, subtitle: String, isFolder: Boolean, onClick: () -> Unit) {
+    private fun addRow(
+        name: String,
+        subtitle: String,
+        isFolder: Boolean,
+        onClick: () -> Unit,
+        onLongClick: (() -> Unit)?
+    ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(surfaceDark)
@@ -112,6 +128,12 @@ class MainActivity : Activity() {
                 bottomMargin = 16
             }
             setOnClickListener { onClick() }
+            if (onLongClick != null) {
+                setOnLongClickListener {
+                    onLongClick()
+                    true
+                }
+            }
         }
 
         val nameView = TextView(this).apply {
@@ -131,6 +153,72 @@ class MainActivity : Activity() {
         card.addView(nameView)
         card.addView(subView)
         listContainer.addView(card)
+    }
+
+    private fun showActionsDialog(file: File) {
+        val actions = arrayOf("Перейменувати", "Видалити")
+        AlertDialog.Builder(this)
+            .setTitle(file.name)
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> showRenameDialog(file)
+                    1 -> confirmDelete(file)
+                }
+            }
+            .show()
+    }
+
+    private fun showRenameDialog(file: File) {
+        val input = EditText(this).apply {
+            setText(file.name)
+            setSingleLine(true)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Перейменувати")
+            .setView(input)
+            .setPositiveButton("Зберегти") { _, _ ->
+                val newName = input.text.toString().trim()
+                if (newName.isNotEmpty() && newName != file.name) {
+                    val target = File(file.parentFile, newName)
+                    if (file.renameTo(target)) {
+                        renderDirectory(currentDir)
+                    } else {
+                        showError("Не вдалося перейменувати об'єкт")
+                    }
+                }
+            }
+            .setNegativeButton("Скасувати", null)
+            .show()
+    }
+
+    private fun confirmDelete(file: File) {
+        AlertDialog.Builder(this)
+            .setTitle("Підтвердити видалення")
+            .setMessage("Видалити ${file.name}?")
+            .setPositiveButton("Видалити") { _, _ ->
+                val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
+                if (deleted) {
+                    renderDirectory(currentDir)
+                } else {
+                    showError("Не вдалося видалити об'єкт")
+                }
+            }
+            .setNegativeButton("Скасувати", null)
+            .show()
+    }
+
+    private fun showError(message: String) {
+        val view = TextView(this).apply {
+            text = message
+            setTextColor(danger)
+            setPadding(48, 32, 48, 32)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Помилка")
+            .setView(view)
+            .setPositiveButton("OK", null)
+            .show()
     }
 
     private fun showFileInfo(file: File) {

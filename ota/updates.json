@@ -1,0 +1,13 @@
+{
+  "response": [
+    {
+      "datetime": 1766419200,
+      "filename": "victoria-19.0-20261222-STABLE-spes.zip",
+      "id": "b7c9e2f1a4d80356c91e2a7f4b8d1c0e9a2f3b4c5d6e7f8091a2b3c4d5e6f708",
+      "romtype": "stable",
+      "size": 1245184000,
+      "url": "https://github.com/YOUR_USERNAME/victoria-os/releases/download/v19.0-20261222/victoria-19.0-20261222-STABLE-spes.zip",
+      "version": "19.0"
+    }
+  ]
+}

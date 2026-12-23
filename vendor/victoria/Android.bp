@@ -1,0 +1,3 @@
+// VictoriaOS — кореневий файл збірки Soong
+// Модулі (VictoriaDNS, VictoriaFiles, VictoriaPulse) додаватимуться сюди
+// у вигляді підкаталогів в apps/ зі своїми Android.bp.

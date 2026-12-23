@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Акцентний колір VictoriaOS (спокійний синьо-графітовий) -->
+    <color name="victoria_accent_primary">#3B6E8C</color>
+    <color name="victoria_accent_secondary">#52829E</color>
+
+    <!-- Світла тема -->
+    <color name="victoria_bg_light">#F5F7F8</color>
+    <color name="victoria_surface_light">#FFFFFF</color>
+    <color name="victoria_text_light">#1A1D20</color>
+
+    <!-- Темна тема -->
+    <color name="victoria_bg_dark">#121517</color>
+    <color name="victoria_surface_dark">#1C2024</color>
+    <color name="victoria_text_dark">#E6EAED</color>
+
+    <!-- AMOLED-чорний -->
+    <color name="victoria_bg_amoled">#000000</color>
+    <color name="victoria_surface_amoled">#0B0D0F</color>
+</resources>

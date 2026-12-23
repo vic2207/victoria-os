@@ -18,6 +18,7 @@ import android.widget.TextView
 class MainActivity : Activity() {
 
     private lateinit var batteryValue: TextView
+    private lateinit var chargeStateValue: TextView
     private lateinit var tempValue: TextView
     private lateinit var ramValue: TextView
     private lateinit var storageValue: TextView
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
         root.addView(subtitle)
 
         batteryValue = createMetricCard(root, "Батарея", surfaceDark, textMuted, textPrimary)
+        chargeStateValue = createMetricCard(root, "Стан живлення", surfaceDark, textMuted, accent)
         tempValue = createMetricCard(root, "Температура батареї", surfaceDark, textMuted, textPrimary)
         ramValue = createMetricCard(root, "Оперативна пам'ять (вільно)", surfaceDark, textMuted, textPrimary)
         storageValue = createMetricCard(root, "Сховище (вільно)", surfaceDark, textMuted, textPrimary)
@@ -113,8 +115,17 @@ class MainActivity : Activity() {
     private fun updateMetrics() {
         val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val tempC = tempTenths / 10.0
+
+        val chargeText = when (status) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "Заряджається"
+            BatteryManager.BATTERY_STATUS_FULL -> "Повна"
+            BatteryManager.BATTERY_STATUS_DISCHARGING,
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Від батареї"
+            else -> "Невідомо"
+        }
 
         val memInfo = ActivityManager.MemoryInfo()
         val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
@@ -126,6 +137,7 @@ class MainActivity : Activity() {
         val storageFreeGb = statFs.availableBytes / (1024.0 * 1024.0 * 1024.0)
 
         batteryValue.text = "$level%"
+        chargeStateValue.text = chargeText
         tempValue.text = "%.1f °C".format(tempC)
         ramValue.text = "$ramFreeMb / $ramTotalMb МБ"
         storageValue.text = "%.2f ГБ".format(storageFreeGb)

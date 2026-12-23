@@ -1,0 +1,28 @@
+name: Validate VictoriaOS
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate OTA manifest JSON
+        run: python3 -m json.tool ota/updates.json > /dev/null
+
+      - name: Check OTA generator CLI
+        run: python3 scripts/gen_ota_json.py --help > /dev/null
+
+      - name: Check vendor files exist
+        run: |
+          test -f vendor/victoria/config/victoria.mk
+          test -f vendor/victoria/config/fonts.mk
+          test -f vendor/victoria/config/victoria_packages.mk
+          test -f vendor/victoria/Android.bp
+          test -f SPEC.md
